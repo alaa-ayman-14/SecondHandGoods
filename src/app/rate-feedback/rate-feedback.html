@@ -1,0 +1,171 @@
+<app-account-layout>
+
+  <div class="rate-feedback-container">
+
+    <a class="back-link" routerLink="/my-purchases">
+      ← Back to purchases
+    </a>
+
+    <div class="info-banner">
+
+      <div class="banner-left">
+
+        <h2>
+          Good experiences build<br>
+          a great community.
+        </h2>
+
+        <p>
+          Tell us how your purchase went.
+          A little feedback goes a long way.
+        </p>
+
+      </div>
+
+      <div class="banner-right">
+
+        <h3>Honest feedback matters.</h3>
+
+        <p>
+          Keep it kind, specific, and about your
+          experience with this transaction.<br>
+          Your review helps everyone trade with a
+          little more confidence.
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="review-card">
+
+      <form
+        [formGroup]="reviewForm"
+        (ngSubmit)="onSubmitReview()"
+      >
+
+        @if (isInitializing) {
+
+          <h2>Loading purchase details...</h2>
+
+        } @else if (sellerName) {
+
+          <h2>Your review of {{ sellerName }}</h2>
+
+        } @else {
+
+          <h2>Rate & Feedback</h2>
+
+        }
+
+        <p class="experience-text">
+          How was your experience?
+        </p>
+
+        <div class="rating" (mouseleave)="clearHoveredRating()">
+
+          @for (star of stars; track star) {
+
+            <button
+              type="button"
+              class="star-btn"
+              [class.filled]="star <= (hoveredRating || reviewForm.controls.rating.value || 0)"
+              [disabled]="isLoading || isInitializing || !canReview"
+              (mouseenter)="setHoveredRating(star)"
+              (click)="setRating(star)"
+              [attr.aria-label]="'Rate ' + star + ' out of 5 stars'"
+            >
+              ★
+            </button>
+
+          }
+
+        </div>
+
+        <div class="feedback">
+
+          <label for="feedback">
+            Share a few words
+          </label>
+
+          <p>
+            Help the next buyer know what to expect.
+          </p>
+
+          <textarea
+            id="feedback"
+            placeholder="Share your experience..."
+            formControlName="feedback"
+          ></textarea>
+
+          @if (reviewForm.controls.feedback.touched) {
+
+            @if (reviewForm.controls.feedback.hasError('required')) {
+
+              <small style="color: red;">
+                Feedback is required.
+              </small>
+
+            }
+
+          }
+
+        </div>
+
+        <div class="submit-section">
+
+          <p class="review-note">
+
+            @if (sellerName) {
+
+              ✓ This review will appear on
+              {{ sellerName }}’s public profile.
+
+            } @else {
+
+              ✓ Your review will appear on the
+              seller's public profile.
+
+            }
+
+          </p>
+
+          @if (errorMessage) {
+
+            <p style="color: red; font-size: 13px;">
+              {{ errorMessage }}
+            </p>
+
+          }
+
+          <button
+            type="submit"
+            class="submit-button"
+            [disabled]="isLoading || isInitializing || !canReview"
+          >
+
+            @if (isInitializing) {
+
+              Loading...
+
+            } @else if (isLoading) {
+
+              Submitting review...
+
+            } @else {
+
+              Submit review →
+
+            }
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</app-account-layout>

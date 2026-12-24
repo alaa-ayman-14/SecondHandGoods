@@ -1,0 +1,96 @@
+<app-account-layout>
+  <section class="my-listings-page">
+    <h1>My listings</h1>
+
+    <div class="filter-tabs" role="tablist" aria-label="Filter listings by status">
+      @for (tab of ['All', 'Available', 'Sold']; track tab) {
+        <button
+          type="button"
+          class="tab-pill"
+          [class.active]="activeTab() === tab"
+          (click)="setTab($any(tab))"
+        >
+          {{ tab }}
+        </button>
+      }
+    </div>
+
+    @if (loading()) {
+      <div class="state-card">Loading your listings...</div>
+    } @else if (filteredListings().length === 0) {
+      <div class="state-card">
+        No {{ activeTab() === 'All' ? '' : activeTab().toLowerCase() }} listings found.
+      </div>
+    } @else {
+      <div class="listings-stack">
+        @for (item of filteredListings(); track item.id ?? $index) {
+          <article class="listing-card">
+            <div class="card-top">
+              <img
+                class="item-thumb"
+                [src]="item.photoUrl || '/images/chair.png'"
+                [alt]="item.title"
+              />
+
+              <div class="item-info">
+                <h2>{{ item.title }}</h2>
+
+                @if (item.status === 'Sold') {
+                  <p class="item-meta">
+                    Sold on {{ (toDate(item.soldAt) || toDate(item.createdAt)) | date:'MMM d' }}
+                  </p>
+                } @else {
+                  <p class="item-meta">
+                    <span>{{ item.views | number }} views</span>
+                    <span>{{ item.saves | number }} saves</span>
+                  </p>
+                }
+
+                <div class="tag-row">
+                  <span class="meta-tag">{{ item.condition }}</span>
+                  <span class="meta-tag">{{ item.category }}</span>
+                </div>
+
+                <strong class="item-price">${{ item.price | number }}</strong>
+              </div>
+
+              <div class="card-badges">
+                <span
+                  class="status-pill"
+                  [class.available]="item.status === 'Available'"
+                  [class.sold]="item.status === 'Sold'"
+                >
+                  {{ item.status }}
+                </span>
+
+                <button
+                  type="button"
+                  class="delete-btn"
+                  [disabled]="deletingId() === item.id"
+                  (click)="onDelete(item)"
+                  aria-label="Delete listing"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M3 6h18" />
+                    <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                    <path d="M10 11v6M14 11v6" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <button type="button" class="btn-edit" (click)="onEdit(item)">
+                Edit
+              </button>
+              <button type="button" class="btn-view" (click)="onView(item)">
+                View
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</app-account-layout>

@@ -1,0 +1,250 @@
+<app-account-layout>
+
+  <div class="edit-listing-container">
+
+    <div class="info-banner">
+
+      <div class="banner-left">
+        <h1>Edit Listing</h1>
+
+        <p>
+          Update your item details and keep<br>
+          your listing up to date.
+        </p>
+      </div>
+
+      <div class="banner-right">
+        <h3>A great listing gets noticed</h3>
+
+        <p>✓ Show your item clearly</p>
+        <p>✓ Be honest about wear and condition</p>
+        <p>✓ Choose a fair, competitive price</p>
+      </div>
+
+    </div>
+
+    <div class="listing-card">
+
+      <form [formGroup]="editListingForm" (ngSubmit)="onEditItem()">
+
+        @if (isInitializing) {
+          <p>Loading listing details...</p>
+        }
+
+        <div class="form-group">
+
+          <label>Photo</label>
+
+          <div class="photo-section">
+            <img [src]="productImage" alt="Product photo">
+          </div>
+
+          <input
+            type="file"
+            accept="image/*"
+            hidden
+            #fileInput
+            [disabled]="isLoading || isInitializing || !canEdit"
+            (change)="onImageChange($event)"
+          >
+
+          <button
+            type="button"
+            class="photo-button"
+            [disabled]="isLoading || isInitializing || !canEdit"
+            (click)="fileInput.click()"
+          >
+            Edit photo
+          </button>
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="title">Listing title</label>
+
+          <input
+            type="text"
+            id="title"
+            formControlName="title"
+          >
+
+          @if (editListingForm.controls.title.touched &&
+               editListingForm.controls.title.hasError('required')) {
+            <small style="color: red;">
+              Listing title is required.
+            </small>
+          }
+
+        </div>
+
+        <div class="form-row">
+
+          <div class="form-group">
+
+            <label for="category">Category</label>
+
+            <select id="category" formControlName="category">
+
+              <option value="">Select category</option>
+
+              @for (category of categories; track category) {
+
+                <option [value]="category">
+                  {{ category }}
+                </option>
+
+              }
+
+            </select>
+
+            @if (editListingForm.controls.category.touched &&
+                 editListingForm.controls.category.hasError('required')) {
+              <small style="color: red;">
+                Category is required.
+              </small>
+            }
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="condition">Condition</label>
+
+            <select id="condition" formControlName="condition">
+
+              <option value="">Select condition</option>
+
+              @for (condition of conditions; track condition) {
+
+                <option [value]="condition">
+                  {{ condition }}
+                </option>
+
+              }
+
+            </select>
+
+            @if (editListingForm.controls.condition.touched &&
+                 editListingForm.controls.condition.hasError('required')) {
+              <small style="color: red;">
+                Condition is required.
+              </small>
+            }
+
+          </div>
+
+        </div>
+
+        <div class="price-location-row">
+
+          <div class="form-group">
+
+            <label for="price">Price</label>
+
+            <div class="price-input">
+              <span>$</span>
+
+              <input
+                type="number"
+                id="price"
+                min="1"
+                step="1"
+                formControlName="price"
+              >
+            </div>
+
+            @if (editListingForm.controls.price.touched) {
+
+              @if (editListingForm.controls.price.hasError('required')) {
+                <small style="color: red;">
+                  Price is required.
+                </small>
+              }
+
+              @if (editListingForm.controls.price.hasError('min')) {
+                <small style="color: red;">
+                  Minimum price is $1.
+                </small>
+              }
+
+              @if (editListingForm.controls.price.hasError('pattern')) {
+                <small style="color: red;">
+                  Please enter a whole number.
+                </small>
+              }
+
+            }
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="location">Location</label>
+
+            <input
+              type="text"
+              id="location"
+              formControlName="location"
+            >
+
+            @if (editListingForm.controls.location.touched &&
+                 editListingForm.controls.location.hasError('required')) {
+              <small style="color: red;">
+                Location is required.
+              </small>
+            }
+
+          </div>
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="description">Description</label>
+
+          <textarea
+            id="description"
+            formControlName="description"
+          ></textarea>
+
+          @if (editListingForm.controls.description.touched &&
+               editListingForm.controls.description.hasError('required')) {
+            <small style="color: red;">
+              Description is required.
+            </small>
+          }
+
+        </div>
+
+        @if (errorMessage) {
+
+          <p style="color: red; font-size: 13px;">
+            {{ errorMessage }}
+          </p>
+
+        }
+
+        <button
+          type="submit"
+          class="edit-button"
+          [disabled]="isLoading || isInitializing || !canEdit"
+        >
+
+          @if (isInitializing) {
+            Loading listing...
+          } @else if (isLoading) {
+            Saving changes...
+          } @else {
+            Edit Item
+          }
+
+        </button>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</app-account-layout>

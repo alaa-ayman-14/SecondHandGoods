@@ -1,0 +1,59 @@
+<app-account-layout>
+  <section class="notifications-page">
+    <div class="page-header">
+      <h1>Notifications</h1>
+      <p class="subtitle">The latest on your finds, conversations, and community.</p>
+    </div>
+
+    <div class="notifications-container">
+      @if (items().length === 0) {
+        <p class="empty-state">You're all caught up. No notifications right now.</p>
+      } @else {
+        <div class="notifications-list">
+          @for (notif of items(); track notif.id ?? $index) {
+            <article
+              class="notif-item"
+              [class.unread]="!notif.isRead"
+              (click)="onNotificationClick(notif)"
+            >
+              <div class="notif-content">
+                <h2>{{ notif.title }}</h2>
+                <p>{{ notif.body }}</p>
+              </div>
+
+              @if (notif.type === 'BUY_REQUEST' && notif.purchaseId && !notif.actionHandled) {
+                <div class="notif-actions">
+                  <button
+                    type="button"
+                    class="btn-accept"
+                    [disabled]="processingId() === notif.id"
+                    (click)="onRespondToBuyRequest($event, notif, 'Complete')"
+                  >
+                    Accept
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-reject"
+                    [disabled]="processingId() === notif.id"
+                    (click)="onRespondToBuyRequest($event, notif, 'Rejected')"
+                  >
+                    Reject
+                  </button>
+                </div>
+              } @else if (notif.type === 'BUY_REQUEST' && notif.actionHandled) {
+                <span class="handled-label">Responded</span>
+              }
+
+              <div class="notif-meta">
+                <span class="time">{{ formatRelativeTime(notif.createdAt) }}</span>
+                @if (!notif.isRead) {
+                  <span class="unread-dot" aria-label="Unread notification"></span>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </div>
+  </section>
+</app-account-layout>

@@ -1,0 +1,178 @@
+<app-account-layout>
+  <section class="messages-page">
+    <h1>Messages</h1>
+
+    @if (!currentUser()) {
+      <div class="state-card">
+        <p>Please log in to view your messages.</p>
+        <a class="btn-primary-link" routerLink="/login">Log in</a>
+      </div>
+    } @else {
+      <div class="messages-shell" [class.mobile-chat-open]="mobileShowChat()">
+        <!-- Left Pane: Inbox -->
+        <aside class="inbox-pane">
+          <div class="inbox-header">
+            <h2>Inbox</h2>
+            <span class="unread-pill">{{ unreadCount() }} unread</span>
+          </div>
+
+          <div class="inbox-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              type="text"
+              placeholder="Search messages"
+              [ngModel]="searchTerm()"
+              (ngModelChange)="searchTerm.set($event)"
+              aria-label="Search conversations"
+            />
+          </div>
+
+          <div class="threads-list">
+            @if (filteredConversations().length === 0) {
+              <p class="empty-inbox">
+                {{ conversations().length === 0 ? 'No conversations yet.' : 'No matching conversations.' }}
+              </p>
+            } @else {
+              @for (conv of filteredConversations(); track conv.id ?? $index) {
+                @let other = getOtherParticipant(conv);
+                <button
+                  type="button"
+                  class="thread-item"
+                  [class.active]="selectedChatId() === conv.id"
+                  (click)="conv.id && selectConversation(conv.id)"
+                >
+                  <img
+                    class="thread-avatar"
+                    [src]="other.avatar"
+                    (error)="onAvatarError($event)"
+                    [alt]="other.name"
+                  />
+
+                  <div class="thread-info">
+                    <div class="thread-top">
+                      <strong>{{ other.name }}</strong>
+                      <span class="thread-time">{{ formatShortTime(conv.lastMessageAt) }}</span>
+                    </div>
+
+                    <p class="thread-item-title">{{ conv.listingTitle }}</p>
+
+                    <div class="thread-bottom">
+                      <span class="thread-preview">
+                        {{ conv.lastMessage || 'Start the conversation...' }}
+                      </span>
+                      @if (isUnread(conv)) {
+                        <span class="unread-dot" aria-label="Unread conversation"></span>
+                      }
+                    </div>
+                  </div>
+                </button>
+              }
+            }
+          </div>
+        </aside>
+
+        <!-- Right Pane: Active Chat -->
+        <section class="chat-pane">
+          @if (activeConversation(); as conv) {
+            @let other = getOtherParticipant(conv);
+            <header class="chat-header">
+              <div class="chat-header-left">
+                <button
+                  type="button"
+                  class="mobile-back-btn"
+                  (click)="backToInbox()"
+                  aria-label="Back to inbox"
+                >
+                  ←
+                </button>
+                <h2>{{ other.name }}</h2>
+              </div>
+
+              <a class="view-link" [routerLink]="['/seller-profile', other.uid]">
+                View profile →
+              </a>
+            </header>
+
+            <div class="listing-context">
+              <div class="listing-context-left">
+                <img
+                  [src]="conv.listingPhoto || '/images/chair.png'"
+                  (error)="onListingImageError($event)"
+                  [alt]="conv.listingTitle"
+                />
+                <div class="listing-context-meta">
+                  <strong>{{ conv.listingTitle }}</strong>
+                  <span>${{ conv.listingPrice | number }} · {{ conv.listingStatus }}</span>
+                </div>
+              </div>
+
+              <a class="view-link" [routerLink]="['/item-details', conv.listingId]">
+                View listing →
+              </a>
+            </div>
+
+            <div class="messages-body" #messagesContainer>
+              @if (messages().length === 0) {
+                <p class="empty-chat">Say hello to start chatting about {{ conv.listingTitle }}.</p>
+              } @else {
+                @for (msg of messages(); track msg.id ?? $index) {
+                  @if (shouldShowDateHeader($index)) {
+                    <div class="date-divider">
+                      <span>{{ formatDayLabel(msg.createdAt) }}</span>
+                    </div>
+                  }
+
+                  <div class="message-row" [class.mine]="isMyMessage(msg)">
+                    <div class="bubble">{{ msg.text }}</div>
+                    <span class="msg-meta">
+                      {{ (toDate(msg.createdAt) | date:'shortTime') || 'Just now' }}
+                      @if (isMyMessage(msg) && msg.isRead) {
+                        · Read
+                      }
+                    </span>
+                  </div>
+                }
+              }
+            </div>
+
+            @if (sendError()) {
+              <p class="send-error">{{ sendError() }}</p>
+            }
+
+            <form class="composer" (ngSubmit)="onSendMessage()">
+              <div class="input-pill">
+                <input
+                  type="text"
+                  placeholder="Write a message..."
+                  [ngModel]="draftText()"
+                  (ngModelChange)="draftText.set($event)"
+                  name="draftText"
+                  autocomplete="off"
+                />
+              </div>
+
+              <button
+                type="submit"
+                class="send-btn"
+                [disabled]="!draftText().trim() || sending()"
+                aria-label="Send message"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 19V5" />
+                  <path d="m5 12 7-7 7 7" />
+                </svg>
+              </button>
+            </form>
+          } @else {
+            <div class="empty-thread-state">
+              <p>Select a conversation from your inbox, or message a seller from any item page.</p>
+            </div>
+          }
+        </section>
+      </div>
+    }
+  </section>
+</app-account-layout>

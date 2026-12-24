@@ -1,0 +1,157 @@
+<app-account-layout [showSidebar]="false">
+  <section class="item-details-page">
+    <button type="button" class="back-link" (click)="goBack()">
+      <span aria-hidden="true">←</span>
+      <span>Back</span>
+    </button>
+
+    @if (loading()) {
+      <div class="state-card">Loading item details...</div>
+    } @else if (notFound()) {
+      <div class="state-card">
+        <h2>Item not found</h2>
+        <p>This listing may have been removed or the link is no longer valid.</p>
+        <a class="btn-primary-link" routerLink="/home">Browse listings</a>
+      </div>
+    } @else if (errorMessage()) {
+      <div class="state-card">{{ errorMessage() }}</div>
+    } @else if (listing(); as item) {
+      <div class="details-grid">
+        <!-- Left column: photo + description -->
+        <div class="left-column">
+          <div class="photo-card">
+            <img
+              [src]="item.photoUrl || '/images/chair.png'"
+              (error)="onListingImageError($event)"
+              [alt]="item.title"
+            />
+
+            <button
+              type="button"
+              class="heart-btn"
+              [class.saved]="wishlisted()"
+              [disabled]="togglingWishlist()"
+              (click)="onToggleWishlist()"
+              [attr.aria-label]="wishlisted() ? 'Remove from wishlist' : 'Save to wishlist'"
+            >
+              @if (wishlisted()) {
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 20.5s-7-4.5-9-9a5.2 5.2 0 0 1 9-4.7A5.2 5.2 0 0 1 21 11.5c-2 4.5-9 9-9 9Z" />
+                </svg>
+              } @else {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 20.5s-7-4.5-9-9a5.2 5.2 0 0 1 9-4.7A5.2 5.2 0 0 1 21 11.5c-2 4.5-9 9-9 9Z" />
+                </svg>
+              }
+            </button>
+          </div>
+
+          <div class="description-section">
+            <h2>{{ item.title }}</h2>
+            <p class="description-text">{{ item.description }}</p>
+            <p class="location-text">{{ item.location }}</p>
+
+            @if (item.contactInfo || seller()?.contactInfo) {
+              <p class="contact-text">
+                Seller contact: {{ item.contactInfo || seller()?.contactInfo }}
+              </p>
+            }
+          </div>
+        </div>
+
+        <!-- Right column: price, actions, seller card -->
+        <aside class="right-column">
+          <div class="summary-card">
+            <span class="category-tag">{{ item.category | uppercase }}</span>
+            <h1>{{ item.title }}</h1>
+            <strong class="price">${{ item.price | number }}</strong>
+
+            <div class="badges-row">
+              <span class="condition-pill">{{ item.condition }}</span>
+              @if (item.status === 'Sold') {
+                <span class="sold-pill">Sold</span>
+              }
+            </div>
+
+            <hr class="divider" />
+
+            @if (isOwnListing()) {
+              <p class="own-note">This is your listing.</p>
+              <a
+                class="btn-primary"
+                routerLink="/edit-listing"
+                [queryParams]="{ id: item.id }"
+              >
+                Edit listing
+              </a>
+            } @else {
+              <div class="action-buttons">
+                <button
+                  type="button"
+                  class="btn-primary"
+                  [disabled]="item.status === 'Sold' || buying() || buyRequested()"
+                  (click)="onBuy()"
+                >
+                  @if (item.status === 'Sold') {
+                    Sold
+                  } @else if (buying()) {
+                    Sending request...
+                  } @else if (buyRequested()) {
+                    Request sent
+                  } @else {
+                    Buy
+                  }
+                </button>
+
+                <button
+                  type="button"
+                  class="btn-secondary"
+                  [disabled]="startingChat()"
+                  (click)="onContactSeller()"
+                >
+                  {{ startingChat() ? 'Opening chat...' : 'Contact seller' }}
+                </button>
+              </div>
+            }
+
+            @if (actionFeedback()) {
+              <p class="feedback-success">{{ actionFeedback() }}</p>
+            }
+            @if (actionError()) {
+              <p class="feedback-error">{{ actionError() }}</p>
+            }
+
+            <div class="seller-card">
+              <div class="seller-top">
+                <img
+                  class="seller-avatar"
+                  [src]="sellerDisplayAvatar()"
+                  (error)="onAvatarError($event)"
+                  [alt]="sellerDisplayName()"
+                />
+
+                <div class="seller-meta">
+                  <strong>{{ sellerDisplayName() }}</strong>
+                  <span class="rating-row">
+                    <span class="star" aria-hidden="true">★</span>
+                    {{ (seller()?.ratingAvg ?? 0) | number:'1.1-1' }} ·
+                    {{ seller()?.reviewsCount ?? 0 }}
+                    {{ (seller()?.reviewsCount ?? 0) === 1 ? 'review' : 'reviews' }}
+                  </span>
+                </div>
+              </div>
+
+              @if (sellerJoinedDate(); as joined) {
+                <p class="member-since">Member since {{ joined | date:'yyyy' }}</p>
+              }
+
+              <a class="view-profile-link" [routerLink]="sellerProfileRoute()">
+                View profile →
+              </a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    }
+  </section>
+</app-account-layout>

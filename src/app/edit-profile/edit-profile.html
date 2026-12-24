@@ -1,0 +1,140 @@
+<app-account-layout>
+
+  <div class="edit-profile-container">
+
+    <a class="back-link" routerLink="/profile">
+      ← Back to profile
+    </a>
+
+    <div class="profile-card">
+
+      <div class="profile-picture">
+
+        <img [src]="profileImage" alt="Profile picture">
+
+        <input
+          type="file"
+          accept="image/*"
+          hidden
+          #fileInput
+          (change)="onImageChange($event)"
+        >
+
+        <button
+          type="button"
+          class="picture-button"
+          [disabled]="isLoading || isInitializing || !userId"
+          (click)="fileInput.click()"
+        >
+          Edit profile picture
+        </button>
+
+      </div>
+
+      <form [formGroup]="editProfileForm" (ngSubmit)="onEdit()">
+
+        <div class="form-group">
+
+          <label for="name">Name</label>
+
+          <input
+            type="text"
+            id="name"
+            formControlName="name"
+          >
+
+          @if (editProfileForm.controls.name.touched &&
+               editProfileForm.controls.name.hasError('required')) {
+
+            <small style="color: red;">
+              Name is required.
+            </small>
+
+          }
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="about">About me</label>
+
+          <input
+            type="text"
+            id="about"
+            formControlName="about"
+          >
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="password">Password</label>
+
+          <input
+            type="password"
+            id="password"
+            formControlName="password"
+            autocomplete="new-password"
+          >
+
+          @if (editProfileForm.controls.password.touched) {
+
+            @if (editProfileForm.controls.password.hasError('minlength')) {
+
+              <small style="color: red;">
+                Password must be at least 8 characters.
+              </small>
+
+            }
+
+            @if (editProfileForm.controls.password.hasError('pattern')) {
+
+              <small style="color: red;">
+                Password must contain a number and a special character.
+              </small>
+
+            }
+
+          }
+
+        </div>
+
+        @if (errorMessage) {
+
+          <p style="color: red; font-size: 13px;">
+            {{ errorMessage }}
+          </p>
+
+        }
+
+        @if (successMessage) {
+
+          <p style="color: #225c4b; font-size: 13px;">
+            {{ successMessage }}
+          </p>
+
+        }
+
+        <button
+          type="submit"
+          class="edit-button"
+          [disabled]="isLoading || isInitializing || !userId"
+        >
+
+          @if (isInitializing) {
+            Loading profile...
+          } @else if (isLoading) {
+            Saving changes...
+          } @else {
+            Edit
+          }
+
+        </button>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</app-account-layout>

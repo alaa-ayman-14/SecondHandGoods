@@ -1,0 +1,160 @@
+<app-account-layout [showSidebar]="showSidebar()">
+  <section class="profile-page">
+    @if (!showSidebar()) {
+    <button type="button" class="back-link" (click)="goBack()">
+      <span aria-hidden="true">←</span>
+      <span>Back</span>
+    </button>
+    }
+
+    <h1 class="page-title">{{ isOwnProfile() ? 'My profile' : 'Seller profile' }}</h1>
+
+    @if (loading()) {
+    <div class="state-card">Loading profile...</div>
+    } @else if (requiresLogin()) {
+    <div class="state-card">
+      <p>Please log in to view your profile.</p>
+      <a class="btn-primary-link" routerLink="/login">Log in</a>
+    </div>
+    } @else if (notFound()) {
+    <div class="state-card">
+      <p>This user profile could not be found.</p>
+      <a class="btn-primary-link" routerLink="/home">Back to Home</a>
+    </div>
+    } @else if (errorMessage()) {
+    <div class="state-card">{{ errorMessage() }}</div>
+    } @else if (profile(); as user) {
+    <!-- Profile Summary Card -->
+    <article class="profile-card">
+      <div class="profile-header">
+        <div class="identity">
+          <img class="avatar" [src]="user.avatarUrl || '/images/profile.png'" (error)="onAvatarError($event)"
+            [alt]="user.name" />
+
+          <div class="identity-text">
+            <h2>{{ user.name }}</h2>
+
+            @if (joinedDate(); as joined) {
+            <p class="member-since">Member since {{ joined | date:'MMMM yyyy' }}</p>
+            }
+
+            <div class="rating-summary">
+              <span class="star" aria-hidden="true">★</span>
+              <strong class="rating-score">{{ computedAverageRating() | number:'1.1-1' }}</strong>
+              <span class="reviews-count">
+                {{ computedReviewsCount() }} {{ computedReviewsCount() === 1 ? 'Review' : 'Reviews' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        @if (isOwnProfile()) {
+        <div class="header-actions">
+          <a class="edit-btn" routerLink="/edit-profile">Edit profile</a>
+          <button type="button" class="logout-btn" [disabled]="loggingOut()" (click)="onLogout()">
+            {{ loggingOut() ? 'Logging out...' : 'Log out' }}
+          </button>
+        </div>
+        }
+      </div>
+
+      <hr class="divider" />
+
+      <div class="stats-row">
+        <div class="stat-item">
+          <strong>{{ user.itemsSoldCount || 0 }}</strong>
+          <span>Items Sold</span>
+        </div>
+
+        <div class="stat-item">
+          <strong>{{ user.listingsCount || listings().length }}</strong>
+          <span>Listings</span>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="about-section">
+        <h3>About Me</h3>
+        <p>{{ user.aboutMe || 'No bio added yet.' }}</p>
+        @if (user.contactInfo) {
+        <p class="contact-info">Contact: {{ user.contactInfo }}</p>
+        }
+      </div>
+    </article>
+
+    <!-- Reviews Section -->
+    <section class="reviews-section">
+      <h2>Reviews</h2>
+
+      <div class="reviews-card">
+        @if (reviews().length === 0) {
+        <p class="empty-text">No reviews yet.</p>
+        } @else {
+        <div class="reviews-list">
+          @for (review of reviews(); track review.id ?? $index) {
+          <article class="review-item">
+            <div class="review-top">
+              <div class="reviewer-info">
+                <img class="reviewer-avatar" [src]="review.reviewerAvatar || '/images/profile.png'"
+                  (error)="onAvatarError($event)" [alt]="review.reviewerName" />
+
+                <div>
+                  <strong>{{ review.reviewerName }}</strong>
+                  <div class="review-stars">
+                    <span>{{ review.rating }}</span>
+                    <span class="star" aria-hidden="true">★</span>
+                  </div>
+                </div>
+              </div>
+
+              @if (toDate(review.createdAt); as reviewDate) {
+              <span class="review-date">{{ reviewDate | date:'MMM d, y' }}</span>
+              }
+            </div>
+
+            @if (review.comment) {
+            <p class="review-comment">{{ review.comment }}</p>
+            }
+          </article>
+          }
+        </div>
+        }
+      </div>
+    </section>
+
+    <!-- Seller Listings Section (shown on Seller Profile or when user has listings) -->
+    @if (!isOwnProfile() || listings().length > 0) {
+    <section class="listings-section">
+      <h2>{{ isOwnProfile() ? 'Your listings' : user.name + "'s listings" }}</h2>
+
+      @if (listings().length === 0) {
+      <div class="reviews-card">
+        <p class="empty-text">No listings posted yet.</p>
+      </div>
+      } @else {
+      <div class="seller-listings-grid">
+        @for (item of listings(); track item.id ?? $index) {
+        <article class="mini-listing-card" (click)="onOpenListing(item)">
+          <div class="mini-image-wrap">
+            <img [src]="item.photoUrl || '/images/chair.png'" (error)="onListingImageError($event)"
+              [alt]="item.title" />
+            <span class="status-badge" [class.sold]="item.status === 'Sold'">
+              {{ item.status }}
+            </span>
+          </div>
+
+          <div class="mini-card-body">
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.condition }}</p>
+            <strong>${{ item.price | number }}</strong>
+          </div>
+        </article>
+        }
+      </div>
+      }
+    </section>
+    }
+    }
+  </section>
+</app-account-layout>

@@ -1,0 +1,417 @@
+.profile-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.back-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #5b6661;
+  cursor: pointer;
+
+  &:hover {
+    color: #225c4b;
+  }
+}
+
+.page-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: #202c29;
+}
+
+.state-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  padding: 48px 24px;
+  text-align: center;
+  color: #77827d;
+  font-size: 14px;
+
+  p {
+    margin: 0 0 18px;
+  }
+}
+
+.btn-primary-link {
+  display: inline-block;
+  background-color: #225c4b;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 10px 22px;
+  border-radius: 999px;
+}
+
+.profile-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  padding: 28px 30px;
+  box-shadow: 0 2px 10px rgba(32, 44, 41, 0.03);
+}
+
+.profile-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
+.avatar {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background-color: #f4f5f0;
+}
+
+.identity-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+
+  h2 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    color: #202c29;
+  }
+}
+
+.member-since {
+  margin: 0;
+  font-size: 12.5px;
+  color: #77827d;
+}
+
+.rating-summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+
+  .star {
+    color: #225c4b;
+    font-size: 15px;
+  }
+
+  .rating-score {
+    font-size: 17px;
+    font-weight: 700;
+    color: #225c4b;
+  }
+
+  .reviews-count {
+    font-size: 12px;
+    color: #77827d;
+  }
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.edit-btn,
+.logout-btn {
+  padding: 9px 20px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.edit-btn {
+  border: 1px solid #d5dcd3;
+  background-color: #ffffff;
+  color: #202c29;
+
+  &:hover {
+    background-color: #f4f5f0;
+  }
+}
+
+.logout-btn {
+  border: 1px solid #ead8d5;
+  background-color: #ffffff;
+  color: #8b3b2e;
+
+  &:hover:not(:disabled) {
+    background-color: #faf2f0;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid #efefea;
+  margin: 22px 0;
+}
+
+.stats-row {
+  display: flex;
+  align-items: center;
+  gap: 56px;
+  flex-wrap: wrap;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 72px;
+
+  strong {
+    font-size: 20px;
+    font-weight: 700;
+    color: #202c29;
+  }
+
+  span {
+    font-size: 12px;
+    font-weight: 500;
+    color: #5b6661;
+  }
+}
+
+.about-section {
+  h3 {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #202c29;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #77827d;
+  }
+
+  .contact-info {
+    margin-top: 8px;
+    color: #225c4b;
+    font-weight: 500;
+  }
+}
+
+.reviews-section,
+.listings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #202c29;
+  }
+}
+
+.reviews-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(32, 44, 41, 0.03);
+}
+
+.empty-text {
+  margin: 0;
+  text-align: center;
+  padding: 20px 12px;
+  font-size: 13.5px;
+  color: #77827d;
+}
+
+.reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.review-item {
+  background-color: #eef3ea;
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+
+.review-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reviewer-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  strong {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #202c29;
+    margin-bottom: 2px;
+  }
+}
+
+.reviewer-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.review-stars {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #202c29;
+
+  .star {
+    color: #225c4b;
+  }
+}
+
+.review-date {
+  font-size: 11.5px;
+  color: #77827d;
+  white-space: nowrap;
+}
+
+.review-comment {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #37443f;
+}
+
+.seller-listings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 16px;
+}
+
+.mini-listing-card {
+  background-color: #ffffff;
+  border-radius: 14px;
+  padding: 10px 10px 14px;
+  box-shadow: 0 2px 10px rgba(32, 44, 41, 0.03);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(32, 44, 41, 0.07);
+  }
+}
+
+.mini-image-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 0.9;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: #f4f5f0;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.status-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background-color: #ffffff;
+  color: #225c4b;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+
+  &.sold {
+    color: #8b3b2e;
+  }
+}
+
+.mini-card-body {
+  padding: 10px 4px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #202c29;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  p {
+    margin: 0;
+    font-size: 11.5px;
+    color: #77827d;
+  }
+
+  strong {
+    margin-top: 4px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #225c4b;
+  }
+}
+
+@media (max-width: 600px) {
+  .profile-card {
+    padding: 20px;
+  }
+
+  .stats-row {
+    gap: 32px;
+  }
+}

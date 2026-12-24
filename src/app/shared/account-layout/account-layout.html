@@ -1,0 +1,130 @@
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a class="brand" routerLink="/home">Revora</a>
+        <a class="discover-link" routerLink="/home" routerLinkActive="active-link">Discover</a>
+
+        @if (isHomeRoute()) {
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              type="text"
+              placeholder="Search for something good"
+              [value]="searchState.query()"
+              (input)="onSearchInput($event)"
+              aria-label="Search listings"
+            />
+          </div>
+        }
+      </div>
+
+      <div class="topbar-right">
+        <a class="icon-btn" routerLink="/wishlist" aria-label="Wishlist">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 20.5s-7-4.5-9-9a5.2 5.2 0 0 1 9-4.7A5.2 5.2 0 0 1 21 11.5c-2 4.5-9 9-9 9Z" />
+          </svg>
+        </a>
+
+        <a class="icon-btn" routerLink="/messages" aria-label="Messages">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3 21l1.4-5.7A8.5 8.5 0 1 1 21 12Z" />
+          </svg>
+        </a>
+
+        <a class="icon-btn bell-btn" routerLink="/notifications" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+          @if (unreadNotifications() > 0) {
+            <span class="bell-dot"></span>
+          }
+        </a>
+
+        <a class="avatar-link" routerLink="/profile" aria-label="Profile">
+          <img [src]="userAvatar()" (error)="onAvatarError($event)" alt="User avatar" />
+        </a>
+
+        <a class="sell-btn" routerLink="/create-listing">+ Sell an item</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell-body">
+    @if (showSidebar()) {
+      <aside class="sidebar">
+        <nav class="sidebar-nav">
+          <a routerLink="/profile" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 20c1.8-3.6 5-5 8-5s6.2 1.4 8 5" />
+            </svg>
+            <span>My profile</span>
+          </a>
+
+          <a routerLink="/my-listings" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <path d="M7 9h10M7 13h6" />
+            </svg>
+            <span>My listings</span>
+          </a>
+
+          <a routerLink="/my-purchases" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M6 7h12l1 13H5L6 7Z" />
+              <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+            </svg>
+            <span>Purchases</span>
+          </a>
+
+          <a routerLink="/wishlist" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 20.5s-7-4.5-9-9a5.2 5.2 0 0 1 9-4.7A5.2 5.2 0 0 1 21 11.5c-2 4.5-9 9-9 9Z" />
+            </svg>
+            <span>Wishlist</span>
+          </a>
+
+          <a routerLink="/messages" routerLinkActive="active" class="with-badge">
+            <span class="nav-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="4" width="18" height="15" rx="3" />
+                <path d="M8 10h8M8 14h5" />
+              </svg>
+              <span>Messages</span>
+            </span>
+            @if (unreadMessages() > 0) {
+              <span class="nav-count">{{ unreadMessages() }}</span>
+            }
+          </a>
+
+          <a routerLink="/dashboard" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="3" width="7" height="9" rx="1.5" />
+              <rect x="14" y="3" width="7" height="5" rx="1.5" />
+              <rect x="14" y="12" width="7" height="9" rx="1.5" />
+              <rect x="3" y="16" width="7" height="5" rx="1.5" />
+            </svg>
+            <span>Dashboard</span>
+          </a>
+
+          <a routerLink="/notifications" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            <span>Notifications</span>
+          </a>
+        </nav>
+      </aside>
+    }
+
+    <main class="main-content" [class.full-width]="!showSidebar()">
+      <ng-content></ng-content>
+    </main>
+  </div>
+</div>

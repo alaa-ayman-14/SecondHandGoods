@@ -1,0 +1,74 @@
+<app-account-layout>
+  <section class="my-purchases-page">
+    <h1>My purchases</h1>
+
+    <div class="filter-tabs" role="tablist" aria-label="Filter purchases by status">
+      @for (tab of ['All', 'Complete', 'Pending', 'Rejected']; track tab) {
+        <button
+          type="button"
+          class="tab-pill"
+          [class.active]="activeTab() === tab"
+          (click)="setTab($any(tab))"
+        >
+          {{ tab }}
+        </button>
+      }
+    </div>
+
+    @if (loading()) {
+      <div class="state-card">Loading your purchases...</div>
+    } @else if (filteredPurchases().length === 0) {
+      <div class="state-card">
+        No {{ activeTab() === 'All' ? '' : activeTab().toLowerCase() }} purchases found.
+      </div>
+    } @else {
+      <div class="purchases-stack">
+        @for (item of filteredPurchases(); track item.id ?? $index) {
+          <article class="purchase-card">
+            <img
+              class="item-thumb"
+              [src]="item.listingPhoto || '/images/chair.png'"
+              [alt]="item.listingTitle"
+            />
+
+            <div class="purchase-info">
+              <h2>{{ item.listingTitle }}</h2>
+
+              <p class="price-date">
+                <strong>${{ item.price | number }}</strong>
+                @if (item.status !== 'Pending') {
+                  <span>
+                    · Purchased {{ (toDate(item.completedAt) || toDate(item.createdAt)) | date:'MMM d, y' }}
+                  </span>
+                }
+              </p>
+
+              <p class="seller-line">From {{ item.sellerName }}</p>
+            </div>
+
+            <div class="purchase-right">
+              <span
+                class="status-pill"
+                [class.complete]="item.status === 'Complete'"
+                [class.pending]="item.status === 'Pending'"
+                [class.rejected]="item.status === 'Rejected'"
+              >
+                {{ item.status }}
+              </span>
+
+              @if (item.status === 'Complete' && !item.hasReviewed) {
+                <button
+                  type="button"
+                  class="review-btn"
+                  (click)="onLeaveReview(item)"
+                >
+                  Leave a review
+                </button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</app-account-layout>

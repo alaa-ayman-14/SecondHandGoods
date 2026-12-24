@@ -1,0 +1,132 @@
+<app-account-layout [showSidebar]="false">
+  <section class="home-page">
+    <!-- Hero Banner -->
+    <div class="hero-banner">
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <h1>
+          One Person's Past, Another<br />
+          Person's Treasure.
+        </h1>
+        <p>
+          Discover amazing finds, save money, and give pre-loved<br />
+          items a new home.
+        </p>
+        <a class="hero-cta" routerLink="/create-listing">
+          <span>Sell an item</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Discovery & Filters -->
+    <section class="browse-section">
+      <div class="section-header">
+        <h2>Find your next favorite</h2>
+        <p>A little browsing. A lot of possibility.</p>
+      </div>
+
+      <div class="category-pills" role="tablist" aria-label="Filter by category">
+        @for (category of categories; track category) {
+          <button
+            type="button"
+            class="category-pill"
+            [class.active]="selectedCategory() === category"
+            (click)="selectCategory(category)"
+          >
+            {{ category }}
+          </button>
+        }
+      </div>
+
+      <div class="filter-dropdowns">
+        <select
+          class="filter-select"
+          [ngModel]="selectedLocation()"
+          (ngModelChange)="selectedLocation.set($event)"
+          aria-label="Filter by location"
+        >
+          <option value="">All locations</option>
+          @for (loc of availableLocations(); track loc) {
+            <option [value]="loc">{{ loc }}</option>
+          }
+        </select>
+
+        <select
+          class="filter-select"
+          [ngModel]="selectedPriceRange()"
+          (ngModelChange)="selectedPriceRange.set($event)"
+          aria-label="Filter by price"
+        >
+          <option value="any">Any price</option>
+          <option value="under-50">Under $50</option>
+          <option value="50-150">$50 – $150</option>
+          <option value="150-500">$150 – $500</option>
+          <option value="over-500">Over $500</option>
+        </select>
+
+        @if (hasActiveFilters()) {
+          <button type="button" class="reset-btn" (click)="resetFilters()">
+            Reset filters
+          </button>
+        }
+      </div>
+    </section>
+
+    <!-- Listings Grid -->
+    @if (loading()) {
+      <div class="state-card">Loading pre-loved finds...</div>
+    } @else if (errorMessage()) {
+      <div class="state-card">{{ errorMessage() }}</div>
+    } @else if (filteredListings().length === 0) {
+      <div class="state-card">
+        <p>No items match your current filters.</p>
+        @if (hasActiveFilters()) {
+          <button type="button" class="reset-btn-solid" (click)="resetFilters()">
+            Clear filters
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="listings-grid">
+        @for (item of filteredListings(); track item.id ?? $index) {
+          <article class="listing-card" (click)="onOpenItem(item)">
+            <div class="image-wrap">
+              <img
+                [src]="item.photoUrl || '/images/chair.png'"
+                (error)="onImageError($event)"
+                [alt]="item.title"
+              />
+
+              <button
+                type="button"
+                class="heart-btn"
+                [class.saved]="isSaved(item.id)"
+                [disabled]="isToggling(item.id)"
+                (click)="onToggleWishlist($event, item)"
+                [attr.aria-label]="isSaved(item.id) ? 'Remove from wishlist' : 'Save to wishlist'"
+              >
+                @if (isSaved(item.id)) {
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 20.5s-7-4.5-9-9a5.2 5.2 0 0 1 9-4.7A5.2 5.2 0 0 1 21 11.5c-2 4.5-9 9-9 9Z" />
+                  </svg>
+                } @else {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M12 20.5s-7-4.5-9-9a5.2 5.2 0 0 1 9-4.7A5.2 5.2 0 0 1 21 11.5c-2 4.5-9 9-9 9Z" />
+                  </svg>
+                }
+              </button>
+            </div>
+
+            <div class="card-body">
+              <h3>{{ item.title }}</h3>
+              <p class="condition-line">{{ item.condition }}</p>
+              <p class="location-line">{{ item.location }}</p>
+              <strong class="price">${{ item.price | number }}</strong>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</app-account-layout>

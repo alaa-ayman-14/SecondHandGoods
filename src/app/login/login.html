@@ -1,0 +1,115 @@
+<header class="header">
+  <div class="brand">
+    <h1>Revora</h1>
+    <span>Good things deserve a second chapter.</span>
+  </div>
+
+  <div class="signup">
+    <span>Don't have an account?</span>
+    <a routerLink="/register">Sign up →</a>
+  </div>
+</header>
+
+<main class="login-container">
+
+  <div class="image-section">
+    <h2>Good things find<br>good people.</h2>
+
+    <p>
+      Join a community giving pre-loved things<br>
+      a well-deserved next chapter.
+    </p>
+
+    <strong>Buy thoughtfully. Sell simply.</strong>
+  </div>
+
+  <div class="form-section">
+    <h2>Welcome Back.</h2>
+    <p>Log in to keep the good finds coming.</p>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+
+      <input
+        type="email"
+        placeholder="Enter your email"
+        formControlName="email"
+      >
+
+      @if (loginForm.controls.email.touched) {
+        @if (loginForm.controls.email.hasError('required')) {
+          <small style="color: red;">
+            Email is required.
+          </small>
+        }
+
+        @if (loginForm.controls.email.hasError('email')) {
+          <small style="color: red;">
+            Enter a valid email address.
+          </small>
+        }
+      }
+
+      <div class="password-wrapper">
+        <input
+          [type]="showPassword ? 'text' : 'password'"
+          placeholder="Enter your password"
+          formControlName="password"
+        >
+
+        <button
+          type="button"
+          class="toggle-password"
+          (click)="togglePassword()"
+          [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+        >
+          @if (showPassword) {
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+              <line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
+          } @else {
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          }
+        </button>
+      </div>
+
+      @if (loginForm.controls.password.touched) {
+        @if (loginForm.controls.password.hasError('required')) {
+          <small style="color: red;">
+            Password is required.
+          </small>
+        }
+      }
+
+      <label class="remember">
+        <input
+          type="checkbox"
+          formControlName="rememberMe"
+        >
+        Remember me
+      </label>
+
+      @if (errorMessage) {
+        <p style="color: red; font-size: 13px; margin-top: 15px;">
+          {{ errorMessage }}
+        </p>
+      }
+
+      <button type="submit" class="submit-btn" [disabled]="isLoading">
+
+        @if (isLoading) {
+          Logging in...
+        } @else {
+          Log in →
+        }
+
+      </button>
+
+    </form>
+  </div>
+
+</main>

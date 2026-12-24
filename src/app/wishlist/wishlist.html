@@ -1,0 +1,50 @@
+<app-account-layout>
+  <section class="wishlist-page">
+    <div class="page-header">
+      <h1>Wishlist</h1>
+      <p class="subtitle">
+        Your wishlist · {{ items().length }} {{ items().length === 1 ? 'good find' : 'good finds' }}, saved for later.
+      </p>
+    </div>
+
+    @if (loading()) {
+      <div class="state-card">Loading your saved finds...</div>
+    } @else if (items().length === 0) {
+      <div class="state-card">Your wishlist is empty. Tap the heart on any item to save it here.</div>
+    } @else {
+      <div class="wishlist-grid">
+        @for (item of items(); track item.id ?? $index) {
+          <article class="wish-card" (click)="onOpenItem(item)">
+            <div class="image-wrap">
+              <img [src]="item.photoUrl || '/images/chair.png'" [alt]="item.title" />
+
+              <span class="status-badge">{{ item.status }}</span>
+
+              <button
+                type="button"
+                class="heart-btn"
+                [disabled]="removingId() === item.id"
+                (click)="onRemoveFromWishlist($event, item)"
+                aria-label="Remove from wishlist"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 20.5s-7-4.5-9-9a5.2 5.2 0 0 1 9-4.7A5.2 5.2 0 0 1 21 11.5c-2 4.5-9 9-9 9Z" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="card-body">
+              <h2>{{ item.title }}</h2>
+              <p class="meta-line">
+                <span>{{ item.condition }}</span>
+                <span>{{ item.category }}</span>
+              </p>
+              <p class="location-line">{{ item.location }}</p>
+              <strong class="price">${{ item.price | number }}</strong>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</app-account-layout>

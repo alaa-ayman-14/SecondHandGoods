@@ -1,0 +1,132 @@
+<app-account-layout>
+  <section class="dashboard-page">
+    <div class="page-header">
+      <div>
+        <h1>Dashboard</h1>
+        <p class="subtitle">See how your listings are doing and what's finding a new home.</p>
+      </div>
+
+      <div class="period-control">
+        <select
+          [ngModel]="selectedPeriod()"
+          (ngModelChange)="onPeriodChange($event)"
+          aria-label="Select dashboard timeframe"
+        >
+          <option value="7d">Last 7 days</option>
+          <option value="30d">Last 30 days</option>
+          <option value="all">All time</option>
+        </select>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="loading-state">Loading seller insights...</div>
+    } @else {
+      <!-- 4 KPI Cards -->
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <span class="kpi-label">Active listings</span>
+          <strong class="kpi-value">{{ stats().activeListings | number }}</strong>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">Items sold</span>
+          <strong class="kpi-value">{{ stats().itemsSold | number }}</strong>
+          <span class="kpi-trend">
+            ↗ {{ selectedPeriod() === '7d' ? 'In last 7 days' : selectedPeriod() === '30d' ? 'In last 30 days' : 'All completed sales' }}
+          </span>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">Listing views</span>
+          <strong class="kpi-value">{{ stats().totalViews | number }}</strong>
+          <span class="kpi-trend">↗ Across all your listings</span>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">Wishlist saves</span>
+          <strong class="kpi-value">{{ stats().totalSaves | number }}</strong>
+          <span class="kpi-trend">↗ Saved by interested buyers</span>
+        </article>
+      </div>
+
+      <!-- 2 Chart Cards -->
+      <div class="charts-grid">
+        <article class="chart-card">
+          <h2>Listings status</h2>
+
+          <div class="donut-wrapper">
+            <canvas #statusCanvas></canvas>
+          </div>
+
+          <div class="donut-legend">
+            <div class="legend-item">
+              <span class="dot sold"></span>
+              <span>Sold</span>
+              <strong>{{ stats().statusBreakdown.soldPercent }}%</strong>
+            </div>
+
+            <div class="legend-item">
+              <span class="dot available"></span>
+              <span>Available</span>
+              <strong>{{ stats().statusBreakdown.availablePercent }}%</strong>
+            </div>
+          </div>
+        </article>
+
+        <article class="chart-card">
+          <h2>Weekly sales</h2>
+
+          <div class="bar-wrapper">
+            <canvas #weeklyCanvas></canvas>
+          </div>
+        </article>
+      </div>
+
+      <!-- Top Performing Listings Table -->
+      <article class="table-card">
+        <h2>Your top performing listings</h2>
+
+        @if (stats().topListings.length === 0) {
+          <p class="empty-table">No listings yet. Post an item to start tracking performance.</p>
+        } @else {
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th class="col-listing">Listing</th>
+                  <th>Views</th>
+                  <th>Saves</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of stats().topListings; track item.id ?? $index) {
+                  <tr>
+                    <td class="listing-cell">
+                      <img [src]="item.photoUrl || '/images/chair.png'" [alt]="item.title" />
+                      <span>{{ item.title }}</span>
+                    </td>
+                    <td>{{ item.views | number }}</td>
+                    <td>{{ item.saves | number }}</td>
+                    <td>${{ item.price | number }}</td>
+                    <td>
+                      <span
+                        class="status-pill"
+                        [class.sold]="item.status === 'Sold'"
+                        [class.active]="item.status === 'Available'"
+                      >
+                        {{ item.status === 'Available' ? 'Active' : 'Sold' }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </article>
+    }
+  </section>
+</app-account-layout>
