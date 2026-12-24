@@ -1,5 +1,12 @@
 # SecondhandPlatform
 
+##Figma design:
+https://www.figma.com/design/mfPCkcnCuYtfAwYJOvrtEV/Second-Hand-Goods-Platform?node-id=0-1&p=f&t=CfozW0g23wcltQfO-0
+
+##Figma Prototype:
+https://www.figma.com/proto/mfPCkcnCuYtfAwYJOvrtEV/Second-Hand-Goods-Platform?node-id=15-219&p=f&viewport=489%2C-1035%2C0.17&t=IDwgiSY3Q13yyrSm-1&scaling=scale-down-width&content-scaling=fixed&starting-point-node-id=15%3A219&page-id=0%3A1
+
+
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.7.
 
 ## Development server
